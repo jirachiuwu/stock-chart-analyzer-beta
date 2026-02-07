@@ -1,0 +1,40 @@
+2026-02-03 00:38:30,783 [INFO] Log file: D:\Users\Roseria\Downloads\files\logs\stock_20260203_003830.log
+2026-02-03 00:38:30,783 [INFO] ============================================================
+2026-02-03 00:38:30,783 [INFO] 株価分析ツール v3.0 開始
+2026-02-03 00:38:30,784 [INFO] ============================================================
+2026-02-03 00:38:30,784 [INFO] [CONTROL] 読み込み開始: D:\Users\Roseria\Downloads\files\control.xlsx
+2026-02-03 00:38:30,919 [INFO] [CONTROL] シート一覧: ['TICKER_LIST', 'PRESET', 'SETTING', 'DV']
+2026-02-03 00:38:30,919 [INFO] [CONTROL] SETTINGシート: SETTING
+2026-02-03 00:38:30,924 [INFO] [CONTROL] timeframe=6mo, interval=1d
+2026-02-03 00:38:30,926 [INFO] [CONTROL] SCAN: mode=True, max=3000
+2026-02-03 00:38:30,926 [INFO] [CONTROL] UNIVERSE: mode=MARKET, country=JP, exchange=PRIME
+2026-02-03 00:38:30,929 [INFO] [CONTROL] PRESET適用: RSI_ENTRY=35.0, RSI_EXIT=60.0
+2026-02-03 00:38:30,929 [INFO] [CONTROL] TICKERシート: TICKER_LIST
+2026-02-03 00:38:30,932 [INFO] [TICKER] ヘッダ行検出: row=2
+2026-02-03 00:38:30,934 [INFO] [TICKER] 列名: ['Ticker', 'Enabled', 'Name', 'Recommend', 'Note']
+2026-02-03 00:38:30,939 [INFO] [TICKER] 正規化後の先頭5行:
+   Ticker Enabled Name Recommend               Note
+0    AAPL       ☑  NaN       NaN                NaN
+1    MSFT       ☑  NaN       NaN                NaN
+2   GOOGL       ☑  NaN       NaN                NaN
+3  7203.T       ☑  NaN       NaN                NaN
+4  9984.T       ☐  NaN       NaN  例: SoftBank Group
+2026-02-03 00:38:30,947 [INFO] [CONTROL] TICKER_LISTから: 4 銘柄
+2026-02-03 00:38:30,947 [INFO] [CONTROL] 先頭5銘柄: ['AAPL', 'MSFT', 'GOOGL', '7203.T']
+2026-02-03 00:38:30,947 [INFO] [CONTROL] UNIVERSE_MODE=MARKET のため、銘柄リストを取得します
+2026-02-03 00:38:30,947 [INFO] [UNIVERSE] モード: MARKET
+2026-02-03 00:38:30,947 [INFO] [UNIVERSE] 市場データを取得: JP / PRIME
+2026-02-03 00:38:31,020 [INFO] [UNIVERSE] 日本市場（PRIME）: 16 銘柄
+2026-02-03 00:38:31,020 [INFO] [CACHE] 保存: D:\Users\Roseria\Downloads\files\cache\market_JP_PRIME.json (16 銘柄)
+2026-02-03 00:38:31,020 [INFO] [CONTROL] UNIVERSEから取得: 16 銘柄
+2026-02-03 00:38:31,020 [INFO] [CONTROL] 最終的な対象銘柄数: 16
+2026-02-03 00:38:31,020 [INFO] 分析開始: 16 銘柄
+2026-02-03 00:38:31,021 [INFO] [1/16] 7203.T
+2026-02-03 00:38:31,021 [INFO] [FETCH] 7203.T period=6mo interval=1d
+2026-02-03 00:38:33,138 [INFO] [OK] 7203.T | Status=⚪ | PF=0.00 | WinRate=0.0% | Score=4.0
+2026-02-03 00:38:33,139 [INFO] [2/16] 9984.T
+2026-02-03 00:38:33,140 [INFO] [FETCH] 9984.T period=6mo interval=1d
+2026-02-03 00:38:33,653 [INFO] [OK] 9984.T | Status=⚪ | PF=0.00 | WinRate=0.0% | Score=4.0
+2026-02-03 00:38:33,653 [INFO] [3/16] 6758.T
+2026-02-03 00:38:33,654 [INFO] [FETCH] 6758.T period=6mo interval=1d
+2026-02-03 00:38:34,143 [INFO] [OK] 6758.T | Status=⚪ | PF=0.00 | WinRate=0.0% | Score=4.0

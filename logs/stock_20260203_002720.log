@@ -1,0 +1,39 @@
+2026-02-03 00:27:20,170 [INFO] Log file: D:\Users\Roseria\Downloads\files\logs\stock_20260203_002720.log
+2026-02-03 00:27:20,170 [INFO] ============================================================
+2026-02-03 00:27:20,171 [INFO] 株価分析ツール v3.0 開始
+2026-02-03 00:27:20,171 [INFO] ============================================================
+2026-02-03 00:27:20,171 [INFO] [CONTROL] 読み込み開始: D:\Users\Roseria\Downloads\files\control.xlsx
+2026-02-03 00:27:20,313 [INFO] [CONTROL] シート一覧: ['TICKER_LIST', 'PRESET', 'SETTING', 'DV']
+2026-02-03 00:27:20,313 [INFO] [CONTROL] SETTINGシート: SETTING
+2026-02-03 00:27:20,320 [INFO] [CONTROL] timeframe=6mo, interval=1d
+2026-02-03 00:27:20,322 [INFO] [CONTROL] SCAN: mode=True, max=3000
+2026-02-03 00:27:20,325 [INFO] [CONTROL] PRESET適用: RSI_ENTRY=35.0, RSI_EXIT=60.0
+2026-02-03 00:27:20,325 [INFO] [CONTROL] TICKERシート: TICKER_LIST
+2026-02-03 00:27:20,329 [INFO] [TICKER] ヘッダ行検出: row=2
+2026-02-03 00:27:20,333 [INFO] [TICKER] 列名: ['Ticker', 'Enabled', 'Name', 'Recommend', 'Note']
+2026-02-03 00:27:20,338 [INFO] [TICKER] 正規化後の先頭5行:
+   Ticker Enabled Name Recommend               Note
+0    AAPL       ☑  NaN       NaN                NaN
+1    MSFT       ☑  NaN       NaN                NaN
+2   GOOGL       ☑  NaN       NaN                NaN
+3  7203.T       ☑  NaN       NaN                NaN
+4  9984.T       ☐  NaN       NaN  例: SoftBank Group
+2026-02-03 00:27:20,346 [INFO] [CONTROL] 対象銘柄数: 4
+2026-02-03 00:27:20,346 [INFO] [CONTROL] 先頭5銘柄: ['AAPL', 'MSFT', 'GOOGL', '7203.T']
+2026-02-03 00:27:20,346 [INFO] 分析開始: 4 銘柄
+2026-02-03 00:27:20,346 [INFO] [1/4] AAPL
+2026-02-03 00:27:20,346 [INFO] [FETCH] AAPL period=6mo interval=1d
+2026-02-03 00:27:21,807 [INFO] [OK] AAPL | Status=⚪ | PF=0.00 | WinRate=0.0% | Score=4.0
+2026-02-03 00:27:21,808 [INFO] [2/4] MSFT
+2026-02-03 00:27:21,809 [INFO] [FETCH] MSFT period=6mo interval=1d
+2026-02-03 00:27:22,278 [INFO] [OK] MSFT | Status=⚪ | PF=0.00 | WinRate=0.0% | Score=4.0
+2026-02-03 00:27:22,278 [INFO] [3/4] GOOGL
+2026-02-03 00:27:22,278 [INFO] [FETCH] GOOGL period=6mo interval=1d
+2026-02-03 00:27:22,738 [INFO] [OK] GOOGL | Status=⚪ | PF=0.00 | WinRate=0.0% | Score=4.0
+2026-02-03 00:27:22,738 [INFO] [4/4] 7203.T
+2026-02-03 00:27:22,739 [INFO] [FETCH] 7203.T period=6mo interval=1d
+2026-02-03 00:27:23,231 [INFO] [OK] 7203.T | Status=⚪ | PF=0.00 | WinRate=0.0% | Score=4.0
+2026-02-03 00:27:23,232 [INFO] ============================================================
+2026-02-03 00:27:23,233 [INFO] 完了: D:\Users\Roseria\Downloads\files\output\stock_report_20260203_002723.html
+2026-02-03 00:27:23,234 [INFO] 成功: 4 / 4
+2026-02-03 00:27:23,234 [INFO] ============================================================

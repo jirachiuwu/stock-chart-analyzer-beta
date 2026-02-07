@@ -1,0 +1,8 @@
+2026-02-03 00:01:46,014 [INFO] ============================================================
+2026-02-03 00:01:46,015 [INFO] 株価分析ツール v2.0 起動
+2026-02-03 00:01:46,015 [INFO] ============================================================
+2026-02-03 00:01:46,015 [INFO] Run log: D:\Users\Roseria\Downloads\files\logs\run_20260203_000146.log
+2026-02-03 00:01:46,015 [INFO] Error log (on exception): D:\Users\Roseria\Downloads\files\logs\error_20260203_000146.txt
+2026-02-03 00:01:46,015 [INFO] Working dir: D:\Users\Roseria\Downloads\files
+2026-02-03 00:01:46,016 [INFO] Script dir: D:\Users\Roseria\Downloads\files
+2026-02-03 00:01:46,269 [ERROR] 致命的エラー: control.xlsx が見つかりません: D:\Users\Roseria\Downloads\files\control.xlsx

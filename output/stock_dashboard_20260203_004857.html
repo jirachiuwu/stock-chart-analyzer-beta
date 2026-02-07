@@ -1,0 +1,2453 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>株価分析ダッシュボード - 2026-02-03 00:48:57</title>
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-card: #1c2128;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --accent-blue: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-red: #f85149;
+            --accent-yellow: #d29922;
+            --border: #30363d;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        header {
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+        
+        .timestamp {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .stat-card h3 {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .stat-card .value {
+            font-size: 1.75rem;
+            font-weight: 600;
+        }
+        
+        .table-container {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            margin-bottom: 24px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+        
+        th {
+            background: var(--bg-card);
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.75rem;
+            cursor: pointer;
+            user-select: none;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            white-space: nowrap;
+        }
+        
+        th:hover {
+            background: var(--bg-primary);
+        }
+        
+        th.sortable::after {
+            content: " ⇅";
+            opacity: 0.3;
+        }
+        
+        th.sort-asc::after {
+            content: " ↑";
+            opacity: 1;
+        }
+        
+        th.sort-desc::after {
+            content: " ↓";
+            opacity: 1;
+        }
+        
+        td {
+            padding: 12px;
+            border-top: 1px solid var(--border);
+        }
+        
+        tr:hover {
+            background: var(--bg-card);
+        }
+        
+        .status {
+            font-size: 1.25rem;
+        }
+        
+        .ticker {
+            font-weight: 600;
+            color: var(--accent-blue);
+            font-family: 'Courier New', monospace;
+        }
+        
+        .score {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        .score.high { 
+            background: rgba(34, 197, 94, 0.2); 
+            color: var(--accent-green); 
+        }
+        .score.mid { 
+            background: rgba(59, 130, 246, 0.2); 
+            color: var(--accent-blue); 
+        }
+        .score.low { 
+            background: rgba(239, 68, 68, 0.2); 
+            color: var(--accent-red); 
+        }
+        
+        .good { color: var(--accent-green); font-weight: 600; }
+        .bad { color: var(--accent-red); font-weight: 600; }
+        
+        .failures {
+            margin-top: 24px;
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-red);
+        }
+        
+        .failures h3 {
+            color: var(--accent-red);
+            margin-bottom: 12px;
+        }
+        
+        .failures ul {
+            list-style: none;
+            color: var(--text-secondary);
+        }
+        
+        .failures li {
+            padding: 4px 0;
+            font-family: monospace;
+            font-size: 0.875rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 12px;
+            }
+            
+            th, td {
+                padding: 8px;
+                font-size: 0.875rem;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 株価分析ダッシュボード</h1>
+            <div class="timestamp">生成日時: 2026-02-03 00:48:57</div>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <h3>分析銘柄数</h3>
+                <div class="value">149</div>
+            </div>
+            <div class="stat-card">
+                <h3>🟢 買いシグナル</h3>
+                <div class="value" style="color: var(--accent-green);">17</div>
+            </div>
+            <div class="stat-card">
+                <h3>🔴 売りシグナル</h3>
+                <div class="value" style="color: var(--accent-red);">87</div>
+            </div>
+            <div class="stat-card">
+                <h3>🟡 様子見</h3>
+                <div class="value" style="color: var(--accent-yellow);">45</div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table id="resultsTable">
+                <thead>
+                    <tr>
+                        <th class="sortable" data-sort="status">状態</th>
+                        <th class="sortable" data-sort="ticker">銘柄</th>
+                        <th class="sortable" data-sort="name">名前</th>
+                        <th class="sortable" data-sort="score">スコア</th>
+                        <th class="sortable" data-sort="pf">PF</th>
+                        <th class="sortable" data-sort="winrate">勝率</th>
+                        <th class="sortable" data-sort="pnl">総損益</th>
+                        <th class="sortable" data-sort="trades">回数</th>
+                        <th class="sortable" data-sort="price">株価</th>
+                        <th class="sortable" data-sort="rsi">RSI</th>
+                        <th>理由</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">1878.T</td>
+            <td>DAITO TRUST CONSTRUCTION CO</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3150.00</td>
+            <td>63.5</td>
+            <td>RSI64高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">1925.T</td>
+            <td>DAIWA HOUSE INDUSTRY CO</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>5271.00</td>
+            <td>45.9</td>
+            <td>RSI46高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">1928.T</td>
+            <td>SEKISUI HOUSE</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3447.00</td>
+            <td>51.1</td>
+            <td>RSI51高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">2127.T</td>
+            <td>NIHON M&A CENTER HOLDINGS INC</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>730.30</td>
+            <td>44.7</td>
+            <td>RSI45高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">2222.T</td>
+            <td>KOTOBUKI SPIRITS</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1805.00</td>
+            <td>40.9</td>
+            <td>RSI41高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">2267.T</td>
+            <td>YAKULT HONSHA CO</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2514.50</td>
+            <td>50.8</td>
+            <td>RSI51高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">2371.T</td>
+            <td>KAKAKU.COM. INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2099.00</td>
+            <td>5.9</td>
+            <td>RSI6高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">2413.T</td>
+            <td>M3 INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1882.00</td>
+            <td>16.1</td>
+            <td>RSI16高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">2502.T</td>
+            <td>ASAHI GROUP HLDGS</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1653.50</td>
+            <td>49.7</td>
+            <td>RSI50高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">2503.T</td>
+            <td>KIRIN HOLDINGS COMPANY LIMITED</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2339.50</td>
+            <td>45.6</td>
+            <td>RSI46高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">2587.T</td>
+            <td>SUNTORY BEVERAGE & FOOD LIMITED</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4974.00</td>
+            <td>59.6</td>
+            <td>RSI60高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">2726.T</td>
+            <td>PAL GROUP HOLDINGS CO LTD</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1674.00</td>
+            <td>21.9</td>
+            <td>RSI22高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">2801.T</td>
+            <td>KIKKOMAN CORP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1420.00</td>
+            <td>54.7</td>
+            <td>RSI55高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">2802.T</td>
+            <td>AJINOMOTO CO INC</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3498.00</td>
+            <td>61.3</td>
+            <td>RSI61高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">2897.T</td>
+            <td>NISSIN FOODS HOLDINGS CO. LTD.</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3100.00</td>
+            <td>68.0</td>
+            <td>RSI68高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">2914.T</td>
+            <td>JAPAN TOBACCO INC</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>5694.00</td>
+            <td>43.4</td>
+            <td>RSI43高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">3038.T</td>
+            <td>KOBE BUSSAN CO LTD</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3793.00</td>
+            <td>47.9</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">3064.T</td>
+            <td>MONOTARO CO.LTD</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2132.00</td>
+            <td>34.2</td>
+            <td>RSI34高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">3088.T</td>
+            <td>MATSUKIYOCOCOKARA & CO</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2511.50</td>
+            <td>39.1</td>
+            <td>RSI39高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">3092.T</td>
+            <td>ZOZO INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1158.50</td>
+            <td>27.4</td>
+            <td>RSI27高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">3288.T</td>
+            <td>OPEN HOUSE GROUP CO LTD</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>8913.00</td>
+            <td>24.9</td>
+            <td>RSI25高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">3382.T</td>
+            <td>SEVEN & I HOLDINGS CO LTD</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2229.50</td>
+            <td>46.4</td>
+            <td>RSI46高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">3563.T</td>
+            <td>FOOD & LIFE COMPANIES LTD</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>8307.00</td>
+            <td>40.4</td>
+            <td>RSI40高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">3626.T</td>
+            <td>TIS INC.</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4368.00</td>
+            <td>10.7</td>
+            <td>RSI11高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">3659.T</td>
+            <td>NEXON CO LTD</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3612.00</td>
+            <td>33.0</td>
+            <td>RSI33高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">3697.T</td>
+            <td>SHIFT INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>745.70</td>
+            <td>22.7</td>
+            <td>RSI23高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">3769.T</td>
+            <td>GMO PAYMENT GATEWAY INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>8811.00</td>
+            <td>12.5</td>
+            <td>RSI12高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">3774.T</td>
+            <td>INTERNET INITIATIVE JAPAN INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2464.50</td>
+            <td>13.0</td>
+            <td>RSI13高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">3923.T</td>
+            <td>RAKUS CO LTD</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>872.10</td>
+            <td>15.3</td>
+            <td>RSI15高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">4021.T</td>
+            <td>NISSAN CHEMICAL CORPORATION</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>5418.00</td>
+            <td>50.8</td>
+            <td>RSI51高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">4063.T</td>
+            <td>SHIN-ETSU CHEMICAL CO</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>5127.00</td>
+            <td>50.3</td>
+            <td>RSI50高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">4091.T</td>
+            <td>NIPPON SANSO HOLDINGS CORPORATI</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4808.00</td>
+            <td>43.3</td>
+            <td>RSI43高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">4151.T</td>
+            <td>KYOWA KIRIN CO LTD</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2335.50</td>
+            <td>23.5</td>
+            <td>RSI24高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">4194.T</td>
+            <td>VISIONAL INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>8730.00</td>
+            <td>12.2</td>
+            <td>RSI12高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">4307.T</td>
+            <td>NOMURA RESEARCH INSTITUTE</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4640.00</td>
+            <td>8.9</td>
+            <td>RSI9高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">4324.T</td>
+            <td>DENTSU GROUP INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2968.00</td>
+            <td>25.7</td>
+            <td>RSI26高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">4385.T</td>
+            <td>MERCARI INC</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3267.00</td>
+            <td>51.1</td>
+            <td>RSI51高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">4452.T</td>
+            <td>KAO CORP</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>6307.00</td>
+            <td>52.4</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">4503.T</td>
+            <td>ASTELLAS PHARMA</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2150.50</td>
+            <td>39.3</td>
+            <td>RSI39高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">4507.T</td>
+            <td>SHIONOGI & CO</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3217.00</td>
+            <td>69.5</td>
+            <td>RSI70高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">4519.T</td>
+            <td>CHUGAI PHARMACEUTICAL CO</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>8802.00</td>
+            <td>59.5</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">4523.T</td>
+            <td>EISAI CO LTD</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4393.00</td>
+            <td>29.4</td>
+            <td>RSI29高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">4543.T</td>
+            <td>TERUMO CORP</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2048.00</td>
+            <td>22.2</td>
+            <td>RSI22高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">4568.T</td>
+            <td>DAIICHI SANKYO COMPANY LIMITED</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2916.50</td>
+            <td>2.1</td>
+            <td>RSI2高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">4578.T</td>
+            <td>OTSUKA HLDGS CO LTD</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>9230.00</td>
+            <td>54.4</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">4612.T</td>
+            <td>NIPPON PAINT HOLDINGS CO LTD</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1022.50</td>
+            <td>39.3</td>
+            <td>RSI39高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">4661.T</td>
+            <td>ORIENTAL LAND CO</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2759.50</td>
+            <td>29.8</td>
+            <td>RSI30高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">4666.T</td>
+            <td>PARK 24 CO LTD</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2143.00</td>
+            <td>38.7</td>
+            <td>RSI39高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">4684.T</td>
+            <td>OBIC CO LTD</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4221.00</td>
+            <td>13.5</td>
+            <td>RSI13高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">4689.T</td>
+            <td>LY CORPORATION</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>394.90</td>
+            <td>29.5</td>
+            <td>RSI29高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">4732.T</td>
+            <td>USS CO LTD</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1714.00</td>
+            <td>36.2</td>
+            <td>RSI36高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">4812.T</td>
+            <td>DENTSU SOKEN INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2410.00</td>
+            <td>23.9</td>
+            <td>RSI24高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">4901.T</td>
+            <td>FUJIFILM HOLDINGS CORPORATION</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3120.00</td>
+            <td>36.0</td>
+            <td>RSI36高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">4911.T</td>
+            <td>SHISEIDO COMPANY LIMITED</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2672.00</td>
+            <td>65.5</td>
+            <td>RSI66高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">4980.T</td>
+            <td>DEXERIALS CORPORATION</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2772.00</td>
+            <td>53.7</td>
+            <td>RSI54高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">5032.T</td>
+            <td>ANYCOLOR INC</td>
+            <td><span class="score high">70</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4180.00</td>
+            <td>30.9</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">5108.T</td>
+            <td>BRIDGESTONE CORP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3490.00</td>
+            <td>52.2</td>
+            <td>RSI52高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">5706.T</td>
+            <td>MITSUI KINZOKU CO LTD</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>19795.00</td>
+            <td>49.2</td>
+            <td>RSI49高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">5929.T</td>
+            <td>SANWA HOLDINGS CORP</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3553.00</td>
+            <td>20.1</td>
+            <td>RSI20高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">6098.T</td>
+            <td>RECRUIT HOLDINGS CO LTD</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>8258.00</td>
+            <td>28.1</td>
+            <td>RSI28高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">6146.T</td>
+            <td>DISCO CORPORATION</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>62300.00</td>
+            <td>59.8</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6273.T</td>
+            <td>SMC CORP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>59900.00</td>
+            <td>53.5</td>
+            <td>RSI53高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6301.T</td>
+            <td>KOMATSU</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>6213.00</td>
+            <td>81.5</td>
+            <td>RSI82高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6323.T</td>
+            <td>RORZE CORP</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3199.00</td>
+            <td>65.3</td>
+            <td>RSI65高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6367.T</td>
+            <td>DAIKIN INDUSTRIES</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>19000.00</td>
+            <td>45.5</td>
+            <td>RSI45高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6368.T</td>
+            <td>ORGANO CORP</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>15950.00</td>
+            <td>66.1</td>
+            <td>RSI66高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6383.T</td>
+            <td>DAIFUKU CO LTD</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>5433.00</td>
+            <td>64.8</td>
+            <td>RSI65高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">6417.T</td>
+            <td>SANKYO CO LTD</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2409.00</td>
+            <td>25.3</td>
+            <td>RSI25高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6479.T</td>
+            <td>MINEBEA MITSUMI INC</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3150.00</td>
+            <td>58.0</td>
+            <td>RSI58高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6501.T</td>
+            <td>HITACHI</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>5289.00</td>
+            <td>57.3</td>
+            <td>RSI57高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6503.T</td>
+            <td>MITSUBISHI ELECTRIC CORP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4811.00</td>
+            <td>54.2</td>
+            <td>RSI54高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6506.T</td>
+            <td>YASKAWA ELECTRIC CORP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4769.00</td>
+            <td>41.0</td>
+            <td>RSI41高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">6532.T</td>
+            <td>BAYCURRENT INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>5503.00</td>
+            <td>25.8</td>
+            <td>RSI26高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">6544.T</td>
+            <td>JAPAN ELEVATOR SERVICE HLDGS CO</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1653.50</td>
+            <td>34.5</td>
+            <td>RSI34高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6586.T</td>
+            <td>MAKITA CORP</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>5615.00</td>
+            <td>68.2</td>
+            <td>RSI68高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6701.T</td>
+            <td>NEC CORP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>5222.00</td>
+            <td>38.3</td>
+            <td>RSI38高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6702.T</td>
+            <td>FUJITSU</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4373.00</td>
+            <td>51.3</td>
+            <td>RSI51高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">6723.T</td>
+            <td>RENESAS ELECTRONICS CORP</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2453.50</td>
+            <td>53.9</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">6758.T</td>
+            <td>SONY GROUP CORPORATION</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3409.00</td>
+            <td>14.7</td>
+            <td>RSI15高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">6762.T</td>
+            <td>TDK CORP</td>
+            <td><span class="score high">70</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1985.50</td>
+            <td>31.6</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6857.T</td>
+            <td>ADVANTEST CORP</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>24305.00</td>
+            <td>65.7</td>
+            <td>RSI66高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6861.T</td>
+            <td>KEYENCE CORP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>55790.00</td>
+            <td>42.5</td>
+            <td>RSI43高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">6869.T</td>
+            <td>SYSMEX CORP</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1464.00</td>
+            <td>30.8</td>
+            <td>RSI31高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6902.T</td>
+            <td>DENSO CORP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2153.00</td>
+            <td>49.3</td>
+            <td>RSI49高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6920.T</td>
+            <td>LASERTEC CORP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>31310.00</td>
+            <td>51.9</td>
+            <td>RSI52高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6954.T</td>
+            <td>FANUC CORPORATION</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>6043.00</td>
+            <td>36.5</td>
+            <td>RSI36高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6981.T</td>
+            <td>MURATA MANUFACTURING CO</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3085.00</td>
+            <td>43.5</td>
+            <td>RSI44高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">6988.T</td>
+            <td>NITTO DENKO CORP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3435.00</td>
+            <td>38.8</td>
+            <td>RSI39高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">7003.T</td>
+            <td>MITSUI E&S CO LTD</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>6527.00</td>
+            <td>51.0</td>
+            <td>RSI51高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">7011.T</td>
+            <td>MITSUBISHI HEAVY INDUSTRIES</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4505.00</td>
+            <td>58.2</td>
+            <td>RSI58高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">7013.T</td>
+            <td>IHI CORPORATION</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3525.00</td>
+            <td>62.9</td>
+            <td>RSI63高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">7269.T</td>
+            <td>SUZUKI MOTOR CORP</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2095.50</td>
+            <td>27.7</td>
+            <td>RSI28高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">7309.T</td>
+            <td>SHIMANO INC</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>17545.00</td>
+            <td>71.5</td>
+            <td>RSI72高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">7419.T</td>
+            <td>NOJIMA CORP</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1072.00</td>
+            <td>15.9</td>
+            <td>RSI16高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">7532.T</td>
+            <td>PAN PACIFIC INTL HLDGS CORP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>907.90</td>
+            <td>46.2</td>
+            <td>RSI46高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">7550.T</td>
+            <td>ZENSHO HOLDINGS CO LTD</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>8592.00</td>
+            <td>44.9</td>
+            <td>RSI45高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">7701.T</td>
+            <td>SHIMADZU CORP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4187.00</td>
+            <td>41.3</td>
+            <td>RSI41高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">7733.T</td>
+            <td>OLYMPUS CORPORATION</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1864.00</td>
+            <td>25.3</td>
+            <td>RSI25高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">7735.T</td>
+            <td>SCREEN HOLDINGS CO LTD</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>19530.00</td>
+            <td>73.8</td>
+            <td>RSI74高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">7741.T</td>
+            <td>HOYA CORP</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>25815.00</td>
+            <td>58.9</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">7751.T</td>
+            <td>CANON INC</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4768.00</td>
+            <td>55.1</td>
+            <td>RSI55高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">7832.T</td>
+            <td>BANDAI NAMCO HOLDINGS INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>100.0%</td>
+            <td>+0.00%</td>
+            <td>1</td>
+            <td>3993.00</td>
+            <td>27.6</td>
+            <td>RSI28高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">7936.T</td>
+            <td>ASICS CORP</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3793.00</td>
+            <td>30.1</td>
+            <td>RSI30高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">7974.T</td>
+            <td>NINTENDO CO LTD</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>9899.00</td>
+            <td>44.6</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8001.T</td>
+            <td>ITOCHU CORP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1981.00</td>
+            <td>46.1</td>
+            <td>RSI46高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8002.T</td>
+            <td>MARUBENI CORP</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4963.00</td>
+            <td>63.3</td>
+            <td>RSI63高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8015.T</td>
+            <td>TOYOTA TSUSHO CORP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>5566.00</td>
+            <td>50.8</td>
+            <td>RSI51高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8031.T</td>
+            <td>MITSUI & CO</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4952.00</td>
+            <td>58.0</td>
+            <td>RSI58高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8035.T</td>
+            <td>TOKYO ELECTRON</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>39660.00</td>
+            <td>55.5</td>
+            <td>RSI55高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">8056.T</td>
+            <td>BIPROGY INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>5092.00</td>
+            <td>24.3</td>
+            <td>RSI24高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8058.T</td>
+            <td>MITSUBISHI CORP</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4081.00</td>
+            <td>64.7</td>
+            <td>RSI65高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">8111.T</td>
+            <td>GOLDWIN INC</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2570.50</td>
+            <td>45.1</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8113.T</td>
+            <td>UNICHARM CORP</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>959.20</td>
+            <td>73.1</td>
+            <td>RSI73高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">8136.T</td>
+            <td>SANRIO CO LTD</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4744.00</td>
+            <td>36.2</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8174.T</td>
+            <td>NIPPON GAS CO LTD</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2969.50</td>
+            <td>55.3</td>
+            <td>RSI55高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8267.T</td>
+            <td>AEON CO LTD</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2175.00</td>
+            <td>49.6</td>
+            <td>RSI50高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8306.T</td>
+            <td>MITSUBISHI UFJ FINANCIAL GROUP</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2744.00</td>
+            <td>56.7</td>
+            <td>RSI57高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8308.T</td>
+            <td>RESONA HOLDINGS</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1738.50</td>
+            <td>62.9</td>
+            <td>RSI63高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">8630.T</td>
+            <td>SOMPO HOLDINGS INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>5336.00</td>
+            <td>31.9</td>
+            <td>RSI32高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">8697.T</td>
+            <td>JAPAN EXCHANGE GROUP</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1636.00</td>
+            <td>23.2</td>
+            <td>RSI23高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8725.T</td>
+            <td>MS&AD INS GP HLDGS</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3912.00</td>
+            <td>54.9</td>
+            <td>RSI55高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">8729.T</td>
+            <td>SONY FINANCIAL GROUP INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>154.40</td>
+            <td>15.0</td>
+            <td>RSI15高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8750.T</td>
+            <td>DAI-ICHI LIFE HOLDINGS INC</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1347.00</td>
+            <td>45.4</td>
+            <td>RSI45高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8766.T</td>
+            <td>TOKIO MARINE HOLDINGS INC</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>5755.00</td>
+            <td>38.8</td>
+            <td>RSI39高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8801.T</td>
+            <td>MITSUI FUDOSAN</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1768.00</td>
+            <td>36.9</td>
+            <td>RSI37高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8802.T</td>
+            <td>MITSUBISHI ESTATE CO</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3923.00</td>
+            <td>44.0</td>
+            <td>RSI44高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">8830.T</td>
+            <td>SUMITOMO REALTY & DEVELOPMENT C</td>
+            <td><span class="score low">25</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4263.00</td>
+            <td>64.2</td>
+            <td>RSI64高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">9005.T</td>
+            <td>TOKYU CORP</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1741.00</td>
+            <td>27.0</td>
+            <td>RSI27高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">9020.T</td>
+            <td>EAST JAPAN RAILWAY CO</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3796.00</td>
+            <td>24.4</td>
+            <td>RSI24高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">9021.T</td>
+            <td>WEST JAPAN RAILWAY CO</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3143.00</td>
+            <td>57.1</td>
+            <td>RSI57高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">9143.T</td>
+            <td>SG HOLDINGS CO LTD</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1499.00</td>
+            <td>58.4</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">9201.T</td>
+            <td>JAPAN AIRLINES CO LTD</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2948.50</td>
+            <td>44.5</td>
+            <td>RSI44高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">9202.T</td>
+            <td>ANA HOLDINGS INC</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3108.00</td>
+            <td>51.8</td>
+            <td>RSI52高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">9418.T</td>
+            <td>U-NEXT HOLDINGS CO LTD</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1854.00</td>
+            <td>18.4</td>
+            <td>RSI18高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">9432.T</td>
+            <td>NTT INC</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>156.20</td>
+            <td>42.5</td>
+            <td>RSI42高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">9433.T</td>
+            <td>KDDI CORPORATION</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2663.50</td>
+            <td>48.0</td>
+            <td>RSI48高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">9434.T</td>
+            <td>SOFTBANK CORP.</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>210.90</td>
+            <td>40.3</td>
+            <td>RSI40高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">9435.T</td>
+            <td>HIKARI TSUSHIN INC</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>42580.00</td>
+            <td>40.8</td>
+            <td>RSI41高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">9449.T</td>
+            <td>GMO INTERNET GROUP INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3799.00</td>
+            <td>33.4</td>
+            <td>RSI33高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">9506.T</td>
+            <td>TOHOKU ELECTRIC POWER CO INC</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>1100.00</td>
+            <td>33.1</td>
+            <td>RSI33高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">9602.T</td>
+            <td>TOHO CO LTD</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>8022.00</td>
+            <td>59.7</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">9697.T</td>
+            <td>CAPCOM CO LTD</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3645.00</td>
+            <td>49.8</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">9735.T</td>
+            <td>SECOM CO</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>5723.00</td>
+            <td>56.4</td>
+            <td>RSI56高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">9744.T</td>
+            <td>MEITEC GROUP HOLDINGS INC</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3483.00</td>
+            <td>35.2</td>
+            <td>RSI35高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟡</td>
+            <td class="ticker">9759.T</td>
+            <td>NSD CO.LTD</td>
+            <td><span class="score low">45</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>3345.00</td>
+            <td>31.4</td>
+            <td>RSI31高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">9766.T</td>
+            <td>KONAMI GROUP CORPORATION</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>21330.00</td>
+            <td>52.5</td>
+            <td>条件不足</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">9843.T</td>
+            <td>NITORI HOLDINGS CO LTD</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>2606.00</td>
+            <td>43.8</td>
+            <td>RSI44高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🔴</td>
+            <td class="ticker">9983.T</td>
+            <td>FAST RETAILING CO LTD</td>
+            <td><span class="score low">35</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>60170.00</td>
+            <td>40.1</td>
+            <td>RSI40高め</td>
+        </tr>
+        
+        <tr>
+            <td class="status">🟢</td>
+            <td class="ticker">9984.T</td>
+            <td>SOFTBANK GROUP CORP</td>
+            <td><span class="score mid">60</span></td>
+            <td class="good">∞</td>
+            <td>0.0%</td>
+            <td>+0.00%</td>
+            <td>0</td>
+            <td>4090.00</td>
+            <td>45.5</td>
+            <td>条件不足</td>
+        </tr>
+        
+                </tbody>
+            </table>
+        </div>
+        
+        
+    </div>
+    
+    <script>
+        // テーブルソート機能
+        const table = document.getElementById('resultsTable');
+        const headers = table.querySelectorAll('th.sortable');
+        let currentSort = { column: 'score', order: 'desc' };
+        
+        headers.forEach(header => {
+            header.addEventListener('click', () => {
+                const column = header.dataset.sort;
+                const order = (currentSort.column === column && currentSort.order === 'desc') ? 'asc' : 'desc';
+                
+                sortTable(column, order);
+                
+                // ソート状態の表示を更新
+                headers.forEach(h => {
+                    h.classList.remove('sort-asc', 'sort-desc');
+                });
+                header.classList.add(order === 'asc' ? 'sort-asc' : 'sort-desc');
+                
+                currentSort = { column, order };
+            });
+        });
+        
+        function sortTable(column, order) {
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            rows.sort((a, b) => {
+                let aVal, bVal;
+                
+                switch(column) {
+                    case 'status':
+                        aVal = a.cells[0].textContent.trim();
+                        bVal = b.cells[0].textContent.trim();
+                        const statusOrder = { '🟢': 3, '🟡': 2, '🔴': 1 };
+                        aVal = statusOrder[aVal] || 0;
+                        bVal = statusOrder[bVal] || 0;
+                        break;
+                    case 'ticker':
+                        aVal = a.cells[1].textContent.trim();
+                        bVal = b.cells[1].textContent.trim();
+                        return order === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+                    case 'name':
+                        aVal = a.cells[2].textContent.trim();
+                        bVal = b.cells[2].textContent.trim();
+                        return order === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+                    case 'score':
+                        aVal = parseFloat(a.cells[3].textContent);
+                        bVal = parseFloat(b.cells[3].textContent);
+                        break;
+                    case 'pf':
+                        let aPF = a.cells[4].textContent.trim();
+                        let bPF = b.cells[4].textContent.trim();
+                        aVal = aPF === '∞' ? 999999 : parseFloat(aPF) || 0;
+                        bVal = bPF === '∞' ? 999999 : parseFloat(bPF) || 0;
+                        break;
+                    case 'winrate':
+                        aVal = parseFloat(a.cells[5].textContent);
+                        bVal = parseFloat(b.cells[5].textContent);
+                        break;
+                    case 'pnl':
+                        aVal = parseFloat(a.cells[6].textContent);
+                        bVal = parseFloat(b.cells[6].textContent);
+                        break;
+                    case 'trades':
+                        aVal = parseInt(a.cells[7].textContent);
+                        bVal = parseInt(b.cells[7].textContent);
+                        break;
+                    case 'price':
+                        aVal = parseFloat(a.cells[8].textContent);
+                        bVal = parseFloat(b.cells[8].textContent);
+                        break;
+                    case 'rsi':
+                        aVal = parseFloat(a.cells[9].textContent);
+                        bVal = parseFloat(b.cells[9].textContent);
+                        break;
+                    default:
+                        return 0;
+                }
+                
+                if (order === 'asc') {
+                    return aVal - bVal;
+                } else {
+                    return bVal - aVal;
+                }
+            });
+            
+            // テーブルを再構築
+            rows.forEach(row => tbody.appendChild(row));
+        }
+        
+        // 初期状態でスコア降順のマークを表示
+        const scoreHeader = Array.from(headers).find(h => h.dataset.sort === 'score');
+        if (scoreHeader) {
+            scoreHeader.classList.add('sort-desc');
+        }
+    </script>
+</body>
+</html>
+    

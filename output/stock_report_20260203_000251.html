@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>株価分析レポート - 2026-02-03 00:02:51</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --border: #475569;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: var(--bg-secondary);
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+        
+        header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 8px;
+        }
+        
+        header .meta {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .stat-card .label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+        
+        .stat-card.green .value { color: var(--accent-green); }
+        .stat-card.red .value { color: var(--accent-red); }
+        .stat-card.blue .value { color: var(--accent-blue); }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        th {
+            background: var(--bg-card);
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        tr:hover {
+            background: var(--bg-card);
+        }
+        
+        .status {
+            font-size: 1.25rem;
+        }
+        
+        .ticker {
+            font-weight: 600;
+            color: var(--accent-blue);
+        }
+        
+        .score {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        .score.high { background: rgba(34, 197, 94, 0.2); color: var(--accent-green); }
+        .score.mid { background: rgba(59, 130, 246, 0.2); color: var(--accent-blue); }
+        .score.low { background: rgba(239, 68, 68, 0.2); color: var(--accent-red); }
+        
+        .pf.good { color: var(--accent-green); }
+        .pf.bad { color: var(--accent-red); }
+        
+        .failures {
+            margin-top: 24px;
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-red);
+        }
+        
+        .failures h3 {
+            color: var(--accent-red);
+            margin-bottom: 12px;
+        }
+        
+        .failures ul {
+            list-style: none;
+            color: var(--text-secondary);
+        }
+        
+        .failures li {
+            padding: 4px 0;
+            font-family: monospace;
+            font-size: 0.875rem;
+        }
+        
+        .config {
+            margin-top: 24px;
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 8px;
+        }
+        
+        .config h3 {
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 8px;
+            font-size: 0.875rem;
+        }
+        
+        .config-item {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .config-item .key {
+            color: var(--text-secondary);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 12px;
+            }
+            
+            th, td {
+                padding: 8px;
+                font-size: 0.875rem;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 株価分析レポート</h1>
+            <div class="meta">
+                生成日時: 2026-02-03 00:02:51 | 期間: 6mo | 足: 1d
+            </div>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-card blue">
+                <div class="value">78</div>
+                <div class="label">分析銘柄数</div>
+            </div>
+            <div class="stat-card green">
+                <div class="value">0</div>
+                <div class="label">買いシグナル</div>
+            </div>
+            <div class="stat-card red">
+                <div class="value">9</div>
+                <div class="label">売りシグナル</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">0</div>
+                <div class="label">エラー</div>
+            </div>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>状態</th>
+                    <th>Ticker</th>
+                    <th>銘柄名</th>
+                    <th>スコア</th>
+                    <th>PF</th>
+                    <th>勝率</th>
+                    <th>損益</th>
+                    <th>取引数</th>
+                    <th>理由</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">AAPL</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">MSFT</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">🔴</td>
+                    <td class="ticker">GOOGL</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>売りシグナル</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">7203.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">9984.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">🔴</td>
+                    <td class="ticker">000660.KS</td>
+                    <td>SK hynix（例）</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>売りシグナル</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">SPY</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">QQQ</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">🔴</td>
+                    <td class="ticker">DIA</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>売りシグナル</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">6758.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">8306.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">9432.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">7974.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">1542.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">🔴</td>
+                    <td class="ticker">MU</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>売りシグナル</td>
+                </tr>
+
+                <tr>
+                    <td class="status">🔴</td>
+                    <td class="ticker">005930.KS</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>売りシグナル</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">5707.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">5711.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">🔴</td>
+                    <td class="ticker">5713.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>売りシグナル</td>
+                </tr>
+
+                <tr>
+                    <td class="status">🔴</td>
+                    <td class="ticker">4063.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>売りシグナル</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">6330.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">🔴</td>
+                    <td class="ticker">5541.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>売りシグナル</td>
+                </tr>
+
+                <tr>
+                    <td class="status">🔴</td>
+                    <td class="ticker">1885.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>売りシグナル</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">5032.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">6762.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">3038.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">4452.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">4519.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">4578.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">6146.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">6723.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">7741.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">8111.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">8136.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">9143.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">9602.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">9697.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">9766.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">2371.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">2413.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">2726.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">3064.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">3092.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">3288.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">3626.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">3659.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">3697.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">3769.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">3774.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">3923.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">4194.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">4307.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">4324.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">4523.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">4543.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">4568.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">4661.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">4684.T</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">ABTC</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">ACXP</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">ADIL</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">AGMH</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">AGRZ</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">AIFF</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">AIIO</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">AKAN</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">AKTX</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">AMIX</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">ANY</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">APLS</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">APPN</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">APVO</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">AREB</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">ASPS</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">ATRA</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">BCAB</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">BDRX</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+                <tr>
+                    <td class="status">⚪</td>
+                    <td class="ticker">BETR</td>
+                    <td>-</td>
+                    <td><span class="score mid">50</span></td>
+                    <td class="pf bad">0.00</td>
+                    <td>0.0%</td>
+                    <td>+0.0%</td>
+                    <td>0</td>
+                    <td>様子見</td>
+                </tr>
+
+            </tbody>
+        </table>
+
+        <div class="config">
+            <h3>⚙️ 実行設定</h3>
+            <div class="config-grid">
+                <div class="config-item"><span class="key">Profile:</span><span>CUSTOM</span></div>
+                <div class="config-item"><span class="key">SCAN_MODE:</span><span>True</span></div>
+                <div class="config-item"><span class="key">UNIVERSE:</span><span>MARKET</span></div>
+                <div class="config-item"><span class="key">Country:</span><span>US</span></div>
+                <div class="config-item"><span class="key">Exchange:</span><span>ALL</span></div>
+                <div class="config-item"><span class="key">RSI Entry:</span><span>35.0</span></div>
+                <div class="config-item"><span class="key">RSI Exit:</span><span>60.0</span></div>
+                <div class="config-item"><span class="key">PF Filter:</span><span>1.1</span></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
